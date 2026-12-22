@@ -127,10 +127,6 @@ $("mobilePreview").addEventListener("click", () => {
   $("desktopPreview").classList.remove("active");
 });
 
-$("pickHtml").addEventListener("click", async () => {
-  await pickHtmlFile();
-});
-
 $("pickHtmlInline").addEventListener("click", async () => {
   await pickHtmlFile();
 });
