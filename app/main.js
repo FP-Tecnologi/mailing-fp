@@ -34,6 +34,8 @@ function createWindow() {
     height: 900,
     minWidth: 980,
     minHeight: 680,
+    title: "FP Mailing | FP Tecnologi & System",
+    icon: path.join(__dirname, "icon.ico"),
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
       contextIsolation: true,

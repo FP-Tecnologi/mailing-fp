@@ -22,10 +22,7 @@ button { cursor: pointer; }
 .app-shell { display: grid; grid-template-columns: 280px 1fr; min-height: 100vh; }
 .sidebar { background: var(--navy); color: white; padding: 22px 18px; }
 .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; }
-.brand-mark {
-  width: 44px; height: 44px; border-radius: 10px;
-  display: grid; place-items: center; background: white; color: var(--navy); font-weight: 800;
-}
+.brand-mark { width: 48px; height: 48px; border-radius: 12px; object-fit: cover; box-shadow: 0 3px 12px rgba(0,0,0,.16); }
 .brand small { display: block; margin-top: 3px; color: #bad4e3; }
 .sidebar .panel { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12); }
 .sidebar label { color: #d7e8f1; }

@@ -1,6 +1,7 @@
-# FP Mailing Desktop
+# FP Mailing - FP Tecnologi & System
 
 Aplicacion de escritorio para preparar, previsualizar y enviar correos HTML con SMTP.
+Incluye icono de marca para la ventana, instalador y accesos directos de Windows.
 
 ## Ejecutar
 

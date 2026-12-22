@@ -1,11 +1,18 @@
 {
-  "name": "fp-mailing-desktop",
+  "name": "fp-mailing",
   "version": "0.1.0",
   "private": true,
+  "description": "Aplicación de escritorio de mailing de FP Tecnologi & System",
+  "author": "FP Tecnologi & System",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/FP-Tecnologi/mailing-fp.git",
+    "directory": "app"
+  },
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "package": "electron-builder --win",
+    "package": "electron-builder --win --publish never",
     "test": "node --test"
   },
   "dependencies": {
@@ -18,12 +25,20 @@
   },
   "build": {
     "appId": "com.fptecnologi.mailing",
-    "productName": "FP Mailing",
+    "productName": "FP Mailing - FP Tecnologi",
     "files": [
       "**/*"
     ],
     "win": {
+      "icon": "icon.ico",
       "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "FP Mailing"
     }
   }
 }
