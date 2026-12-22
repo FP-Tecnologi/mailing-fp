@@ -55,6 +55,28 @@ textarea { min-height: 180px; resize: vertical; font-family: Consolas, monospace
 .html-label { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
 .html-label label { margin: 0; }
 .html-label button { padding: 8px 10px; }
+.format-hint { color: var(--muted); font-size: 11px; font-weight: 400; }
+.drop-zone {
+  min-height: 112px; display: grid; grid-template-columns: 48px 1fr auto;
+  align-items: center; gap: 12px; margin-bottom: 8px; padding: 16px;
+  border: 2px dashed #9abaca; border-radius: 12px;
+  background: #f7fbfd; cursor: pointer; transition: .18s ease;
+}
+.drop-zone:hover, .drop-zone:focus, .drop-zone.dragover {
+  border-color: var(--blue); background: #eef7fb;
+  box-shadow: 0 0 0 3px rgba(33,129,175,.08);
+  outline: none;
+}
+.drop-zone.dragover { transform: scale(.995); }
+.drop-icon {
+  width: 48px; height: 48px; display: grid; place-items: center;
+  border-radius: 50%; background: var(--navy); color: white;
+  font-size: 25px; font-weight: 700;
+}
+.drop-copy { display: flex; flex-direction: column; gap: 4px; }
+.drop-copy strong { color: var(--ink); font-size: 14px; }
+.drop-copy span { color: var(--muted); font-size: 12px; }
+.drop-zone button { align-self: center; white-space: nowrap; }
 .file-name {
   min-height: 34px; display: flex; align-items: center;
   margin-bottom: 6px; padding: 7px 10px;

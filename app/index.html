@@ -48,10 +48,18 @@
           <div class="html-field">
             <div class="html-label">
               <label for="htmlInput">HTML del correo</label>
-              <button id="pickHtmlInline" type="button" class="secondary">Seleccionar archivo HTML</button>
+              <span class="format-hint">Archivos .html o .htm</span>
+            </div>
+            <div id="htmlDropZone" class="drop-zone" role="button" tabindex="0" aria-label="Seleccionar o arrastrar archivo HTML">
+              <div class="drop-icon" aria-hidden="true">&uarr;</div>
+              <div class="drop-copy">
+                <strong>Arrastra tu archivo HTML aquí</strong>
+                <span>o haz clic para explorar tu equipo</span>
+              </div>
+              <button id="pickHtmlInline" type="button" class="secondary">Seleccionar archivo</button>
             </div>
             <div id="htmlFileName" class="file-name">Ningún archivo seleccionado</div>
-            <textarea id="htmlInput" spellcheck="false" placeholder="Pegue aqu&iacute; el HTML o seleccione un archivo"></textarea>
+            <textarea id="htmlInput" spellcheck="false" placeholder="Puedes pegar el código HTML aquí como alternativa"></textarea>
           </div>
           <div class="actions">
             <button id="sendTest" class="primary">Enviar prueba</button>

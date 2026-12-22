@@ -98,6 +98,45 @@ $("pickHtmlInline").addEventListener("click", async () => {
   await pickHtmlFile();
 });
 
+$("htmlDropZone").addEventListener("click", async (event) => {
+  if (event.target.closest("button")) return;
+  await pickHtmlFile();
+});
+
+$("htmlDropZone").addEventListener("keydown", async (event) => {
+  if (event.key === "Enter" || event.key === " ") {
+    event.preventDefault();
+    await pickHtmlFile();
+  }
+});
+
+for (const eventName of ["dragenter", "dragover"]) {
+  $("htmlDropZone").addEventListener(eventName, (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    $("htmlDropZone").classList.add("dragover");
+  });
+}
+
+for (const eventName of ["dragleave", "drop"]) {
+  $("htmlDropZone").addEventListener(eventName, (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    $("htmlDropZone").classList.remove("dragover");
+  });
+}
+
+$("htmlDropZone").addEventListener("drop", async (event) => {
+  const file = event.dataTransfer && event.dataTransfer.files[0];
+  if (!file) return;
+  const extension = file.name.toLowerCase().split(".").pop();
+  if (!["html", "htm"].includes(extension)) {
+    toast("Selecciona un archivo HTML (.html o .htm)");
+    return;
+  }
+  await loadHtmlFile(file);
+});
+
 async function pickHtmlFile() {
   const result = await window.mailing.pickHtml();
   if (!result.canceled) {
@@ -106,6 +145,20 @@ async function pickHtmlFile() {
     $("htmlFileName").title = result.filePath;
     updatePreview();
     toast("HTML cargado y vista previa actualizada");
+  }
+}
+
+async function loadHtmlFile(file) {
+  try {
+    const content = await file.text();
+    const filePath = file.path || file.name;
+    $("htmlInput").value = content;
+    $("htmlFileName").textContent = filePath;
+    $("htmlFileName").title = filePath;
+    updatePreview();
+    toast("HTML cargado y vista previa actualizada");
+  } catch (error) {
+    toast(error.message || "No se pudo leer el archivo");
   }
 }
 
