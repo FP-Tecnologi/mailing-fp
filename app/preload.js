@@ -1,4 +1,4 @@
-const { contextBridge, ipcRenderer } = require("electron");
+const { contextBridge, ipcRenderer, webUtils } = require("electron");
 
 contextBridge.exposeInMainWorld("mailing", {
   loadConfig: () => ipcRenderer.invoke("config:load"),
@@ -8,5 +8,6 @@ contextBridge.exposeInMainWorld("mailing", {
   sendOne: (request) => ipcRenderer.invoke("mail:send", request),
   loadHistory: () => ipcRenderer.invoke("history:load"),
   exportHistory: () => ipcRenderer.invoke("history:export"),
-  pickHtml: () => ipcRenderer.invoke("html:pick")
+  pickHtml: () => ipcRenderer.invoke("html:pick"),
+  pathForFile: (file) => webUtils.getPathForFile(file)
 });

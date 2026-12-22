@@ -1,6 +1,7 @@
 const state = {
   recipients: [],
-  html: ""
+  html: "",
+  htmlBaseDir: ""
 };
 
 const $ = (id) => document.getElementById(id);
@@ -59,6 +60,7 @@ function personalRequest(recipient) {
   return {
     subject: $("subject").value.trim(),
     html: $("htmlInput").value,
+    baseDir: state.htmlBaseDir,
     recipient,
     to: recipient ? findEmail(recipient) : ""
   };
@@ -149,6 +151,7 @@ async function pickHtmlFile() {
   const result = await window.mailing.pickHtml();
   if (!result.canceled) {
     $("htmlInput").value = result.html;
+    state.htmlBaseDir = result.baseDir || "";
     $("htmlFileName").textContent = result.filePath;
     $("htmlFileName").title = result.filePath;
     updatePreview();
@@ -159,10 +162,11 @@ async function pickHtmlFile() {
 async function loadHtmlFile(file) {
   try {
     const content = await file.text();
-    const filePath = file.path || file.name;
+    const selectedPath = window.mailing.pathForFile(file) || file.name;
     $("htmlInput").value = content;
-    $("htmlFileName").textContent = filePath;
-    $("htmlFileName").title = filePath;
+    state.htmlBaseDir = selectedPath ? selectedPath.replace(/[\\/][^\\/]+$/, "") : "";
+    $("htmlFileName").textContent = selectedPath;
+    $("htmlFileName").title = selectedPath;
     updatePreview();
     toast("HTML cargado y vista previa actualizada");
   } catch (error) {
@@ -203,7 +207,7 @@ $("sendTest").addEventListener("click", async () => {
   if (!testTo) return toast("Ingresa el correo de prueba");
   toast("Enviando prueba...");
   const result = await window.mailing.sendTest({ ...personalRequest(null), testTo });
-  if (result.status === "sent") toast("Prueba enviada");
+  if (result.status === "sent") toast(`Prueba enviada; ${result.inlineImages} imagen(es) incrustada(s)`);
   else toast(result.error || "No se pudo enviar la prueba");
   loadHistory();
 });
@@ -216,7 +220,9 @@ async function sendRecipient(index) {
     status.textContent = result.status === "sent" ? "Enviado" : "Error";
     status.className = `status ${result.status}`;
   }
-  toast(result.status === "sent" ? `Enviado a ${findEmail(row)}` : (result.error || "Error al enviar"));
+  toast(result.status === "sent"
+    ? `Enviado a ${findEmail(row)}; ${result.inlineImages} imagen(es) incrustada(s)`
+    : (result.error || "Error al enviar"));
   loadHistory();
   return result;
 }

@@ -27,5 +27,10 @@ guardan en la carpeta de datos del usuario de Windows.
 6. Envie manualmente cada destinatario desde la tabla.
 7. Exporte el historial en CSV.
 
+Al enviar, la aplicacion descarga e incrusta las imagenes `<img src>` HTTPS y las imagenes JPG,
+PNG o GIF locales junto al archivo HTML. Los enlaces de imagen se convierten a CID para que el
+cliente de correo reciba la imagen adjunta dentro del mensaje. Una imagen inaccesible, HTTP,
+demasiado grande o en formato no compatible detiene el envio y muestra un error.
+
 Los campos de CSV pueden insertarse en el HTML usando `{{Nombre}}`, `{{Correo}}` o
 `{Nombre}` y `{Correo}`.

@@ -83,6 +83,7 @@ textarea { min-height: 180px; resize: vertical; font-family: Consolas, monospace
   border: 1px dashed #b8cbd7; border-radius: 8px;
   background: #f8fbfd; color: var(--muted); font-size: 12px;
 }
+.inline-image-note { display: block; margin: 0 0 8px; color: #18778B; font-size: 11px; line-height: 16px; }
 .form-row { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 10px; }
 .check { display: flex; align-items: center; gap: 7px; margin-bottom: 0; }
 .check input { width: auto; margin: 0; }

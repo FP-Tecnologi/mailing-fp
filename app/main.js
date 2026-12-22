@@ -4,6 +4,7 @@ const fs = require("fs");
 const os = require("os");
 const nodemailer = require("nodemailer");
 const { parse } = require("csv-parse/sync");
+const { inlineHtmlImages } = require("./inline-images");
 
 let mainWindow;
 const dataDir = path.join(app.getPath("userData"), "fp-mailing");
@@ -154,6 +155,7 @@ ipcMain.handle("html:pick", async () => {
   return {
     canceled: false,
     filePath: result.filePaths[0],
+    baseDir: path.dirname(result.filePaths[0]),
     html: fs.readFileSync(result.filePaths[0], "utf8")
   };
 });
@@ -162,12 +164,16 @@ async function sendMail(request) {
   validateRequest(request);
   const config = readJson(configPath, {});
   const transport = getTransport(config);
-  const html = personalize(request.html, request.recipient || {});
+  const personalizedHtml = personalize(request.html, request.recipient || {});
+  const { html, attachments, imageCount } = await inlineHtmlImages(personalizedHtml, request.baseDir);
   const message = {
     from: `${config.fromName || "FP Tecnologi & System"} <${config.fromEmail || config.user}>`,
     to: request.to,
     subject: request.subject,
-    html
+    html,
+    attachments,
+    disableFileAccess: true,
+    disableUrlAccess: true
   };
   const info = await transport.sendMail(message);
   const entry = {
@@ -175,7 +181,8 @@ async function sendMail(request) {
     to: request.to,
     subject: request.subject,
     status: "sent",
-    providerId: info.messageId || ""
+    providerId: info.messageId || "",
+    inlineImages: imageCount
   };
   appendHistory(entry);
   return entry;
