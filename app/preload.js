@@ -1,4 +1,5 @@
 const { contextBridge, ipcRenderer, webUtils } = require("electron");
+const { replaceImageSource } = require("./html-source");
 
 contextBridge.exposeInMainWorld("mailing", {
   loadConfig: () => ipcRenderer.invoke("config:load"),
@@ -9,7 +10,9 @@ contextBridge.exposeInMainWorld("mailing", {
   loadHistory: () => ipcRenderer.invoke("history:load"),
   exportHistory: () => ipcRenderer.invoke("history:export"),
   pickHtml: () => ipcRenderer.invoke("html:pick"),
+  pickImage: () => ipcRenderer.invoke("image:pick"),
   listTemplates: () => ipcRenderer.invoke("templates:list"),
   loadTemplate: (fileName) => ipcRenderer.invoke("templates:load", fileName),
-  pathForFile: (file) => webUtils.getPathForFile(file)
+  pathForFile: (file) => webUtils.getPathForFile(file),
+  replaceImageSource
 });

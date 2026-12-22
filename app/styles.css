@@ -137,6 +137,8 @@ button:disabled { opacity: .45; cursor: not-allowed; }
   width: 390px;
   min-width: 390px;
 }
+.preview-tip { padding: 9px 14px; color: var(--muted); font-size: 11px; text-align: center; border-top: 1px solid var(--line); }
+.preview-tip span { color: var(--blue); font-size: 14px; margin-right: 4px; }
 
 .recipients-panel, .history-panel { margin-top: 16px; }
 .table-wrap { overflow: auto; max-height: 220px; }

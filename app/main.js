@@ -175,6 +175,40 @@ ipcMain.handle("html:pick", async () => {
   };
 });
 
+ipcMain.handle("image:pick", async () => {
+  const result = await dialog.showOpenDialog(mainWindow, {
+    title: "Cambiar imagen del mailing",
+    filters: [{ name: "Imágenes", extensions: ["jpg", "jpeg", "png", "gif"] }],
+    properties: ["openFile"]
+  });
+  if (result.canceled) return { canceled: true };
+
+  const filePath = result.filePaths[0];
+  const content = fs.readFileSync(filePath);
+  if (content.length > 8 * 1024 * 1024) {
+    throw new Error("La imagen supera el límite de 8 MB.");
+  }
+
+  const signature = content.subarray(0, 8).toString("hex");
+  const contentType = signature.startsWith("ffd8ff")
+    ? "image/jpeg"
+    : signature === "89504e470d0a1a0a"
+      ? "image/png"
+      : ["474946383761", "474946383961"].includes(signature.slice(0, 12))
+        ? "image/gif"
+        : "";
+  if (!contentType) {
+    throw new Error("El archivo no parece ser un JPG, PNG o GIF válido.");
+  }
+
+  return {
+    canceled: false,
+    filePath,
+    fileName: path.basename(filePath),
+    dataUrl: `data:${contentType};base64,${content.toString("base64")}`
+  };
+});
+
 ipcMain.handle("templates:list", () => templateCatalog);
 
 ipcMain.handle("templates:load", (_event, fileName) => {

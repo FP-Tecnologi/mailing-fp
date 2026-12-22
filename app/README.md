@@ -29,6 +29,9 @@ guardan en la carpeta de datos del usuario de Windows.
 7. Envie manualmente cada destinatario desde la tabla.
 8. Exporte el historial en CSV.
 
+En la vista previa, haga clic en una imagen para sustituirla por un archivo local JPG, PNG o GIF.
+La vista y el HTML se actualizan; al enviar, la nueva imagen se incrusta dentro del mensaje.
+
 Al enviar, la aplicacion descarga e incrusta las imagenes `<img src>` HTTPS y las imagenes JPG,
 PNG o GIF locales junto al archivo HTML. Los enlaces de imagen se convierten a CID para que el
 cliente de correo reciba la imagen adjunta dentro del mensaje. Una imagen inaccesible, HTTP,

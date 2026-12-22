@@ -24,7 +24,34 @@ function updatePreview() {
     } catch {
       frame.style.height = "1400px";
     }
+    try {
+      frame.contentDocument.querySelectorAll("img").forEach((image, index) => {
+        image.title = "Haz clic para cambiar esta imagen";
+        image.style.cursor = "pointer";
+        image.addEventListener("click", async (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          await replacePreviewImage(index);
+        }, true);
+      });
+    } catch {
+      toast("No se pudo activar el cambio de imágenes en esta vista previa.");
+    }
   };
+}
+
+async function replacePreviewImage(imageIndex) {
+  try {
+    const image = await window.mailing.pickImage();
+    if (image.canceled) return;
+    $("htmlInput").value = window.mailing.replaceImageSource($("htmlInput").value, imageIndex, image.dataUrl);
+    updatePreview();
+    $("htmlFileName").textContent = `Imagen actualizada: ${image.fileName}`;
+    $("htmlFileName").title = image.filePath;
+    toast("Imagen reemplazada; se incrustará al enviar");
+  } catch (error) {
+    toast(error.message || "No se pudo cambiar la imagen");
+  }
 }
 
 function findEmail(row) {
