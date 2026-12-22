@@ -9,5 +9,7 @@ contextBridge.exposeInMainWorld("mailing", {
   loadHistory: () => ipcRenderer.invoke("history:load"),
   exportHistory: () => ipcRenderer.invoke("history:export"),
   pickHtml: () => ipcRenderer.invoke("html:pick"),
+  listTemplates: () => ipcRenderer.invoke("templates:list"),
+  loadTemplate: (fileName) => ipcRenderer.invoke("templates:load", fileName),
   pathForFile: (file) => webUtils.getPathForFile(file)
 });

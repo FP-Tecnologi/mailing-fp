@@ -29,6 +29,13 @@
     "files": [
       "**/*"
     ],
+    "extraResources": [
+      {
+        "from": "../plantillas",
+        "to": "templates",
+        "filter": ["**/*.html"]
+      }
+    ],
     "win": {
       "icon": "icon.ico",
       "target": "nsis"

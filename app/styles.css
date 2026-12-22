@@ -41,6 +41,19 @@ button { cursor: pointer; }
 }
 .panel { padding: 16px; }
 .panel h2 { margin: 0 0 12px; font-size: 17px; }
+.template-picker {
+  margin: 4px 0 16px; padding: 13px; border: 1px solid #cfe2ec;
+  border-radius: 11px; background: linear-gradient(135deg,#f6fbfd,#edf6fa);
+}
+.template-heading { display: flex; align-items: center; gap: 10px; margin-bottom: 11px; }
+.template-icon {
+  width: 36px; height: 36px; flex: 0 0 36px; display: grid; place-items: center;
+  border-radius: 10px; background: var(--navy); color: white; font-size: 19px;
+}
+.template-heading strong { display: block; font-size: 13px; color: var(--navy); }
+.template-heading small { display: block; margin-top: 3px; font-size: 11px; color: var(--muted); }
+.template-controls { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.template-controls select { min-width: 0; margin: 0; border: 1px solid #c9d9e3; border-radius: 8px; padding: 9px; background: white; color: var(--ink); }
 
 label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 10px; }
 input, textarea {

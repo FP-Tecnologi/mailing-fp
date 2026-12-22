@@ -246,6 +246,39 @@ $("exportHistory").addEventListener("click", async () => {
   if (!result.canceled) toast(`Historial exportado: ${result.filePath}`);
 });
 
+async function loadTemplateChoices() {
+  try {
+    const templates = await window.mailing.listTemplates();
+    $("templateSelect").innerHTML = [
+      '<option value="">Elige una plantilla...</option>',
+      ...templates.map((template) => `<option value="${escapeHtml(template.file)}" title="${escapeHtml(template.description)}">${escapeHtml(template.name)}</option>`)
+    ].join("");
+  } catch (error) {
+    $("templateSelect").innerHTML = '<option value="">No se pudieron cargar las plantillas</option>';
+    toast(error.message || "No se pudieron cargar las plantillas");
+  }
+}
+
+$("loadTemplate").addEventListener("click", async () => {
+  const fileName = $("templateSelect").value;
+  if (!fileName) return toast("Selecciona una plantilla primero");
+  if ($("htmlInput").value.trim() && !window.confirm("La plantilla reemplazará el HTML actual. ¿Deseas continuar?")) return;
+
+  try {
+    const template = await window.mailing.loadTemplate(fileName);
+    $("htmlInput").value = template.html;
+    $("htmlFileName").textContent = `Plantilla: ${template.name}`;
+    $("htmlFileName").title = template.description;
+    $("subject").value = `${template.name} | FP Tecnologi`;
+    state.htmlBaseDir = template.baseDir;
+    updatePreview();
+    toast(`${template.name} cargada; ya puedes editarla`);
+  } catch (error) {
+    toast(error.message || "No se pudo cargar la plantilla");
+  }
+});
+
+loadTemplateChoices();
 loadConfig();
 loadHistory();
 updatePreview();

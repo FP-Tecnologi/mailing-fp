@@ -10,6 +10,13 @@ let mainWindow;
 const dataDir = path.join(app.getPath("userData"), "fp-mailing");
 const configPath = path.join(dataDir, "config.json");
 const historyPath = path.join(dataDir, "history.json");
+const templateCatalog = [
+  { file: "01-invitacion-evento.html", name: "Invitación a evento", description: "Ferias, congresos, webinars y eventos." },
+  { file: "02-producto-promocion.html", name: "Producto y promoción", description: "Lanzamientos, productos y campañas comerciales." },
+  { file: "03-boletin-noticias.html", name: "Boletín de noticias", description: "Novedades, casos de éxito y agenda." },
+  { file: "04-comunicado.html", name: "Comunicado", description: "Avisos, anuncios y mensajes institucionales." },
+  { file: "05-sorteo-dinamica.html", name: "Sorteo y dinámica", description: "Sorteos, encuestas, registros y agradecimientos." }
+];
 
 function ensureDataDir() {
   fs.mkdirSync(dataDir, { recursive: true });
@@ -26,6 +33,12 @@ function readJson(filePath, fallback) {
 function writeJson(filePath, value) {
   ensureDataDir();
   fs.writeFileSync(filePath, JSON.stringify(value, null, 2), "utf8");
+}
+
+function getTemplatesDir() {
+  return app.isPackaged
+    ? path.join(process.resourcesPath, "templates")
+    : path.join(__dirname, "..", "plantillas");
 }
 
 function createWindow() {
@@ -159,6 +172,19 @@ ipcMain.handle("html:pick", async () => {
     filePath: result.filePaths[0],
     baseDir: path.dirname(result.filePaths[0]),
     html: fs.readFileSync(result.filePaths[0], "utf8")
+  };
+});
+
+ipcMain.handle("templates:list", () => templateCatalog);
+
+ipcMain.handle("templates:load", (_event, fileName) => {
+  const template = templateCatalog.find((item) => item.file === fileName);
+  if (!template) throw new Error("Selecciona una plantilla válida.");
+  const templatesDir = getTemplatesDir();
+  return {
+    ...template,
+    html: fs.readFileSync(path.join(templatesDir, template.file), "utf8"),
+    baseDir: templatesDir
   };
 });
 

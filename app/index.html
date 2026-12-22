@@ -45,6 +45,21 @@
         <section class="panel editor-panel">
           <label>Asunto<input id="subject" placeholder="Asunto del correo"></label>
           <label>Correo de prueba<input id="testEmail" type="email" placeholder="marketing@fptecnologi.com"></label>
+          <section class="template-picker" aria-labelledby="templateHeading">
+            <div class="template-heading">
+              <div class="template-icon" aria-hidden="true">&#10022;</div>
+              <div>
+                <strong id="templateHeading">Empieza con una plantilla</strong>
+                <small>Elige un diseño del repositorio y personalízalo.</small>
+              </div>
+            </div>
+            <div class="template-controls">
+              <select id="templateSelect" aria-label="Plantillas disponibles">
+                <option value="">Cargando plantillas...</option>
+              </select>
+              <button id="loadTemplate" type="button" class="secondary">Usar plantilla</button>
+            </div>
+          </section>
           <div class="html-field">
             <div class="html-label">
               <label for="htmlInput">HTML del correo</label>
