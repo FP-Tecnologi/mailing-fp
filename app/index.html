@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FP Mailing</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">FP</div>
+        <div><strong>FP Mailing</strong><small>Env&iacute;os internos</small></div>
+      </div>
+
+      <section class="panel">
+        <h2>SMTP</h2>
+        <label>Servidor<input id="smtpHost" placeholder="smtp.empresa.com"></label>
+        <div class="form-row">
+          <label>Puerto<input id="smtpPort" type="number" value="587"></label>
+          <label class="check"><input id="smtpSecure" type="checkbox"> SSL</label>
+        </div>
+        <label>Usuario<input id="smtpUser" autocomplete="username"></label>
+        <label>Contrase&ntilde;a<input id="smtpPassword" type="password" autocomplete="current-password"></label>
+        <label>Nombre remitente<input id="fromName" value="FP Tecnologi &amp; System"></label>
+        <label>Correo remitente<input id="fromEmail" type="email" placeholder="marketing@fptecnologi.com"></label>
+        <button id="saveConfig" class="secondary">Guardar configuraci&oacute;n</button>
+      </section>
+    </aside>
+
+    <section class="workspace">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Nueva campa&ntilde;a</p>
+          <h1>Env&iacute;o de mailing</h1>
+        </div>
+        <div class="actions">
+          <button id="pickHtml" class="secondary">Abrir HTML</button>
+          <button id="importCsv" class="secondary">Importar CSV</button>
+        </div>
+      </header>
+
+      <div class="campaign-grid">
+        <section class="panel editor-panel">
+          <label>Asunto<input id="subject" placeholder="Asunto del correo"></label>
+          <label>Correo de prueba<input id="testEmail" type="email" placeholder="marketing@fptecnologi.com"></label>
+          <label>HTML del correo
+            <textarea id="htmlInput" spellcheck="false" placeholder="Pegue aqu&iacute; el HTML o seleccione un archivo"></textarea>
+          </label>
+          <div class="actions">
+            <button id="sendTest" class="primary">Enviar prueba</button>
+            <button id="sendNext" class="send" disabled>Enviar al siguiente</button>
+          </div>
+        </section>
+
+        <section class="preview-panel">
+          <div class="preview-header">
+            <strong>Vista previa</strong>
+            <div class="segmented">
+              <button id="desktopPreview" class="active">Escritorio</button>
+              <button id="mobilePreview">M&oacute;vil</button>
+            </div>
+          </div>
+          <div class="preview-frame">
+            <iframe id="preview" title="Vista previa del mailing" sandbox="allow-same-origin"></iframe>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel recipients-panel">
+        <div class="section-heading">
+          <div><h2>Destinatarios</h2><small id="recipientCount">0 contactos cargados</small></div>
+          <button id="exportHistory" class="secondary">Exportar historial</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Correo</th><th>Nombre</th><th>Estado</th><th>Acci&oacute;n</th></tr></thead>
+            <tbody id="recipientRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel history-panel">
+        <h2>Historial</h2>
+        <div id="history"></div>
+      </section>
+    </section>
+  </main>
+  <div id="toast" role="status"></div>
+  <script src="renderer.js"></script>
+</body>
+</html>

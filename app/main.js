@@ -1,0 +1,240 @@
+const { app, BrowserWindow, dialog, ipcMain, safeStorage } = require("electron");
+const path = require("path");
+const fs = require("fs");
+const os = require("os");
+const nodemailer = require("nodemailer");
+const { parse } = require("csv-parse/sync");
+
+let mainWindow;
+const dataDir = path.join(app.getPath("userData"), "fp-mailing");
+const configPath = path.join(dataDir, "config.json");
+const historyPath = path.join(dataDir, "history.json");
+
+function ensureDataDir() {
+  fs.mkdirSync(dataDir, { recursive: true });
+}
+
+function readJson(filePath, fallback) {
+  try {
+    return JSON.parse(fs.readFileSync(filePath, "utf8"));
+  } catch {
+    return fallback;
+  }
+}
+
+function writeJson(filePath, value) {
+  ensureDataDir();
+  fs.writeFileSync(filePath, JSON.stringify(value, null, 2), "utf8");
+}
+
+function createWindow() {
+  mainWindow = new BrowserWindow({
+    width: 1380,
+    height: 900,
+    minWidth: 980,
+    minHeight: 680,
+    webPreferences: {
+      preload: path.join(__dirname, "preload.js"),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true
+    }
+  });
+  mainWindow.loadFile(path.join(__dirname, "index.html"));
+}
+
+app.whenReady().then(createWindow);
+
+app.on("window-all-closed", () => {
+  if (process.platform !== "darwin") app.quit();
+});
+
+ipcMain.handle("config:load", () => {
+  const config = readJson(configPath, {});
+  return {
+    host: config.host || "",
+    port: config.port || 587,
+    secure: Boolean(config.secure),
+    user: config.user || "",
+    fromName: config.fromName || "FP Tecnologi & System",
+    fromEmail: config.fromEmail || "",
+    passwordSet: Boolean(config.passwordEncrypted)
+  };
+});
+
+ipcMain.handle("config:save", (_event, config) => {
+  const existing = readJson(configPath, {});
+  const safe = {
+    host: String(config.host || "").trim(),
+    port: Number(config.port || 587),
+    secure: Boolean(config.secure),
+    user: String(config.user || "").trim(),
+    fromName: String(config.fromName || "").trim(),
+    fromEmail: String(config.fromEmail || "").trim()
+  };
+
+  if (config.password) {
+    if (!safeStorage.isEncryptionAvailable()) {
+      throw new Error("El cifrado seguro no está disponible en este equipo.");
+    }
+    safe.passwordEncrypted = safeStorage.encryptString(String(config.password)).toString("base64");
+  } else if (existing.passwordEncrypted) {
+    safe.passwordEncrypted = existing.passwordEncrypted;
+  }
+
+  writeJson(configPath, safe);
+  return { ok: true };
+});
+
+function getPassword(config) {
+  if (!config.passwordEncrypted) return "";
+  return safeStorage.decryptString(Buffer.from(config.passwordEncrypted, "base64"));
+}
+
+function getTransport(configOverride) {
+  const config = configOverride || readJson(configPath, {});
+  const password = config.password || getPassword(config);
+  if (!config.host || !config.user || !password) {
+    throw new Error("Configura el servidor, usuario y contraseña SMTP.");
+  }
+  return nodemailer.createTransport({
+    host: config.host,
+    port: Number(config.port || 587),
+    secure: Boolean(config.secure),
+    auth: { user: config.user, pass: password }
+  });
+}
+
+function personalize(html, recipient) {
+  let output = html;
+  for (const [key, value] of Object.entries(recipient || {})) {
+    output = output.replaceAll(`{{${key}}}`, String(value ?? ""));
+    output = output.replaceAll(`{${key}}`, String(value ?? ""));
+  }
+  return output;
+}
+
+function appendHistory(entry) {
+  const history = readJson(historyPath, []);
+  history.unshift(entry);
+  writeJson(historyPath, history.slice(0, 5000));
+}
+
+function validateRequest(request) {
+  if (!request.subject) throw new Error("El asunto es obligatorio.");
+  if (!request.html) throw new Error("No hay contenido HTML.");
+  if (!request.to) throw new Error("Ingresa un destinatario.");
+}
+
+ipcMain.handle("csv:import", async () => {
+  const result = await dialog.showOpenDialog(mainWindow, {
+    title: "Importar contactos",
+    filters: [{ name: "CSV", extensions: ["csv"] }],
+    properties: ["openFile"]
+  });
+  if (result.canceled) return { canceled: true };
+
+  const fileContent = fs.readFileSync(result.filePaths[0], "utf8");
+  const rows = parse(fileContent, {
+    columns: true,
+    skip_empty_lines: true,
+    bom: true,
+    trim: true
+  });
+  return { canceled: false, filePath: result.filePaths[0], rows };
+});
+
+ipcMain.handle("html:pick", async () => {
+  const result = await dialog.showOpenDialog(mainWindow, {
+    title: "Seleccionar HTML",
+    filters: [{ name: "HTML", extensions: ["html", "htm"] }],
+    properties: ["openFile"]
+  });
+  if (result.canceled) return { canceled: true };
+  return {
+    canceled: false,
+    filePath: result.filePaths[0],
+    html: fs.readFileSync(result.filePaths[0], "utf8")
+  };
+});
+
+async function sendMail(request) {
+  validateRequest(request);
+  const config = readJson(configPath, {});
+  const transport = getTransport(config);
+  const html = personalize(request.html, request.recipient || {});
+  const message = {
+    from: `${config.fromName || "FP Tecnologi & System"} <${config.fromEmail || config.user}>`,
+    to: request.to,
+    subject: request.subject,
+    html
+  };
+  const info = await transport.sendMail(message);
+  const entry = {
+    date: new Date().toISOString(),
+    to: request.to,
+    subject: request.subject,
+    status: "sent",
+    providerId: info.messageId || ""
+  };
+  appendHistory(entry);
+  return entry;
+}
+
+ipcMain.handle("mail:test", async (_event, request) => {
+  try {
+    return await sendMail({ ...request, subject: `[PRUEBA] ${request.subject}`, to: request.testTo });
+  } catch (error) {
+    const entry = {
+      date: new Date().toISOString(),
+      to: request.testTo || "",
+      subject: request.subject || "",
+      status: "failed",
+      error: error.message
+    };
+    appendHistory(entry);
+    return { ...entry, error: error.message };
+  }
+});
+
+ipcMain.handle("mail:send", async (_event, request) => {
+  try {
+    return await sendMail(request);
+  } catch (error) {
+    const entry = {
+      date: new Date().toISOString(),
+      to: request.to || "",
+      subject: request.subject || "",
+      status: "failed",
+      error: error.message
+    };
+    appendHistory(entry);
+    return { ...entry, error: error.message };
+  }
+});
+
+ipcMain.handle("history:load", () => readJson(historyPath, []));
+
+ipcMain.handle("history:export", async () => {
+  const result = await dialog.showSaveDialog(mainWindow, {
+    title: "Exportar historial",
+    defaultPath: path.join(os.homedir(), "historial-fp-mailing.csv"),
+    filters: [{ name: "CSV", extensions: ["csv"] }]
+  });
+  if (result.canceled) return { canceled: true };
+  const history = readJson(historyPath, []);
+  const rows = [
+    ["fecha", "destinatario", "asunto", "estado", "error", "providerId"],
+    ...history.map((item) => [
+      item.date,
+      item.to,
+      item.subject,
+      item.status,
+      item.error || "",
+      item.providerId || ""
+    ])
+  ];
+  const csv = rows.map((row) => row.map((value) => `"${String(value ?? "").replaceAll('"', '""')}"`).join(",")).join("\r\n");
+  fs.writeFileSync(result.filePath, "\uFEFF" + csv, "utf8");
+  return { canceled: false, filePath: result.filePath };
+});

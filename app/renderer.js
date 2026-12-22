@@ -1,0 +1,174 @@
+const state = {
+  recipients: [],
+  html: ""
+};
+
+const $ = (id) => document.getElementById(id);
+
+function toast(message) {
+  const el = $("toast");
+  el.textContent = message;
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 3500);
+}
+
+function updatePreview() {
+  state.html = $("htmlInput").value;
+  const frame = $("preview");
+  frame.srcdoc = state.html;
+}
+
+function findEmail(row) {
+  const key = Object.keys(row).find((name) => /correo|email|mail/i.test(name));
+  return key ? String(row[key] || "").trim() : "";
+}
+
+function findName(row) {
+  const key = Object.keys(row).find((name) => /nombre|name|contacto/i.test(name));
+  return key ? String(row[key] || "").trim() : "";
+}
+
+function renderRecipients() {
+  $("recipientCount").textContent = `${state.recipients.length} contacto${state.recipients.length === 1 ? "" : "s"} cargado${state.recipients.length === 1 ? "" : "s"}`;
+  $("recipientRows").innerHTML = state.recipients.map((row, index) => `
+    <tr>
+      <td>${escapeHtml(findEmail(row))}</td>
+      <td>${escapeHtml(findName(row))}</td>
+      <td class="status" id="status-${index}">Pendiente</td>
+      <td><button class="secondary" data-send="${index}" ${findEmail(row) ? "" : "disabled"}>Enviar</button></td>
+    </tr>
+  `).join("");
+  $("sendNext").disabled = state.recipients.length === 0;
+}
+
+function escapeHtml(value) {
+  const el = document.createElement("div");
+  el.textContent = value;
+  return el.innerHTML;
+}
+
+function personalRequest(recipient) {
+  return {
+    subject: $("subject").value.trim(),
+    html: $("htmlInput").value,
+    recipient,
+    to: recipient ? findEmail(recipient) : ""
+  };
+}
+
+async function loadConfig() {
+  const config = await window.mailing.loadConfig();
+  $("smtpHost").value = config.host;
+  $("smtpPort").value = config.port;
+  $("smtpSecure").checked = config.secure;
+  $("smtpUser").value = config.user;
+  $("fromName").value = config.fromName;
+  $("fromEmail").value = config.fromEmail;
+  if (config.passwordSet) $("smtpPassword").placeholder = "Contraseña guardada";
+}
+
+async function loadHistory() {
+  const history = await window.mailing.loadHistory();
+  $("history").innerHTML = history.length ? history.slice(0, 20).map((item) => `
+    <div class="history-item">
+      <span>${escapeHtml(item.date)}</span>
+      <span>${escapeHtml(item.to)} · ${escapeHtml(item.subject)}</span>
+      <strong class="status ${item.status}">${item.status === "sent" ? "Enviado" : "Error"}</strong>
+    </div>
+  `).join("") : "<small>Aún no hay envíos.</small>";
+}
+
+$("htmlInput").addEventListener("input", updatePreview);
+$("desktopPreview").addEventListener("click", () => {
+  $("preview").classList.remove("mobile");
+  $("desktopPreview").classList.add("active");
+  $("mobilePreview").classList.remove("active");
+});
+$("mobilePreview").addEventListener("click", () => {
+  $("preview").classList.add("mobile");
+  $("mobilePreview").classList.add("active");
+  $("desktopPreview").classList.remove("active");
+});
+
+$("pickHtml").addEventListener("click", async () => {
+  const result = await window.mailing.pickHtml();
+  if (!result.canceled) {
+    $("htmlInput").value = result.html;
+    updatePreview();
+    toast("HTML cargado");
+  }
+});
+
+$("importCsv").addEventListener("click", async () => {
+  const result = await window.mailing.importCsv();
+  if (!result.canceled) {
+    state.recipients = result.rows;
+    renderRecipients();
+    toast(`${result.rows.length} contactos cargados`);
+  }
+});
+
+$("saveConfig").addEventListener("click", async () => {
+  try {
+    await window.mailing.saveConfig({
+      host: $("smtpHost").value,
+      port: Number($("smtpPort").value),
+      secure: $("smtpSecure").checked,
+      user: $("smtpUser").value,
+      password: $("smtpPassword").value,
+      fromName: $("fromName").value,
+      fromEmail: $("fromEmail").value
+    });
+    $("smtpPassword").value = "";
+    $("smtpPassword").placeholder = "Contraseña guardada";
+    toast("Configuración SMTP guardada");
+  } catch (error) {
+    toast(error.message);
+  }
+});
+
+$("sendTest").addEventListener("click", async () => {
+  const testTo = $("testEmail").value.trim();
+  if (!testTo) return toast("Ingresa el correo de prueba");
+  toast("Enviando prueba...");
+  const result = await window.mailing.sendTest({ ...personalRequest(null), testTo });
+  if (result.status === "sent") toast("Prueba enviada");
+  else toast(result.error || "No se pudo enviar la prueba");
+  loadHistory();
+});
+
+async function sendRecipient(index) {
+  const row = state.recipients[index];
+  const result = await window.mailing.sendOne(personalRequest(row));
+  const status = document.getElementById(`status-${index}`);
+  if (status) {
+    status.textContent = result.status === "sent" ? "Enviado" : "Error";
+    status.className = `status ${result.status}`;
+  }
+  toast(result.status === "sent" ? `Enviado a ${findEmail(row)}` : (result.error || "Error al enviar"));
+  loadHistory();
+  return result;
+}
+
+$("recipientRows").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-send]");
+  if (button) sendRecipient(Number(button.dataset.send));
+});
+
+$("sendNext").addEventListener("click", async () => {
+  const index = state.recipients.findIndex((row, i) => {
+    const status = document.getElementById(`status-${i}`);
+    return findEmail(row) && (!status || status.textContent !== "Enviado");
+  });
+  if (index >= 0) sendRecipient(index);
+  else toast("No quedan destinatarios pendientes");
+});
+
+$("exportHistory").addEventListener("click", async () => {
+  const result = await window.mailing.exportHistory();
+  if (!result.canceled) toast(`Historial exportado: ${result.filePath}`);
+});
+
+loadConfig();
+loadHistory();
+updatePreview();
