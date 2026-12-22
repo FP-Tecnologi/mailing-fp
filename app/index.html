@@ -45,9 +45,14 @@
         <section class="panel editor-panel">
           <label>Asunto<input id="subject" placeholder="Asunto del correo"></label>
           <label>Correo de prueba<input id="testEmail" type="email" placeholder="marketing@fptecnologi.com"></label>
-          <label>HTML del correo
+          <div class="html-field">
+            <div class="html-label">
+              <label for="htmlInput">HTML del correo</label>
+              <button id="pickHtmlInline" type="button" class="secondary">Seleccionar archivo HTML</button>
+            </div>
+            <div id="htmlFileName" class="file-name">Ningún archivo seleccionado</div>
             <textarea id="htmlInput" spellcheck="false" placeholder="Pegue aqu&iacute; el HTML o seleccione un archivo"></textarea>
-          </label>
+          </div>
           <div class="actions">
             <button id="sendTest" class="primary">Enviar prueba</button>
             <button id="sendNext" class="send" disabled>Enviar al siguiente</button>

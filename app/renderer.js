@@ -91,13 +91,23 @@ $("mobilePreview").addEventListener("click", () => {
 });
 
 $("pickHtml").addEventListener("click", async () => {
+  await pickHtmlFile();
+});
+
+$("pickHtmlInline").addEventListener("click", async () => {
+  await pickHtmlFile();
+});
+
+async function pickHtmlFile() {
   const result = await window.mailing.pickHtml();
   if (!result.canceled) {
     $("htmlInput").value = result.html;
+    $("htmlFileName").textContent = result.filePath;
+    $("htmlFileName").title = result.filePath;
     updatePreview();
-    toast("HTML cargado");
+    toast("HTML cargado y vista previa actualizada");
   }
-});
+}
 
 $("importCsv").addEventListener("click", async () => {
   const result = await window.mailing.importCsv();

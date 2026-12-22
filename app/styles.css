@@ -51,6 +51,16 @@ input, textarea {
   border-radius: 8px; padding: 9px 10px; color: var(--ink); background: white;
 }
 textarea { min-height: 180px; resize: vertical; font-family: Consolas, monospace; font-size: 12px; }
+.html-field { margin-bottom: 10px; }
+.html-label { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.html-label label { margin: 0; }
+.html-label button { padding: 8px 10px; }
+.file-name {
+  min-height: 34px; display: flex; align-items: center;
+  margin-bottom: 6px; padding: 7px 10px;
+  border: 1px dashed #b8cbd7; border-radius: 8px;
+  background: #f8fbfd; color: var(--muted); font-size: 12px;
+}
 .form-row { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 10px; }
 .check { display: flex; align-items: center; gap: 7px; margin-bottom: 0; }
 .check input { width: auto; margin: 0; }
