@@ -16,6 +16,14 @@ function updatePreview() {
   state.html = $("htmlInput").value;
   const frame = $("preview");
   frame.srcdoc = state.html;
+  frame.onload = () => {
+    try {
+      const documentHeight = frame.contentDocument?.documentElement?.scrollHeight || 600;
+      frame.style.height = `${Math.max(documentHeight + 40, 600)}px`;
+    } catch {
+      frame.style.height = "1400px";
+    }
+  };
 }
 
 function findEmail(row) {

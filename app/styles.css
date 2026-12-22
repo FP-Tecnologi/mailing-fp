@@ -104,9 +104,28 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .segmented { display: flex; background: var(--surface); border-radius: 8px; padding: 3px; }
 .segmented button { padding: 7px 10px; background: transparent; color: var(--muted); }
 .segmented button.active { background: white; color: var(--navy); box-shadow: 0 1px 4px rgba(21,83,130,.12); }
-.preview-frame { height: 600px; overflow: auto; display: flex; justify-content: center; background: #e8eef2; padding: 12px; }
-#preview { width: 640px; height: 100%; border: 0; background: white; transition: width .15s ease; }
-#preview.mobile { width: 390px; }
+.preview-frame {
+  height: 600px;
+  overflow: auto;
+  display: block;
+  background: #dfe7ec;
+  padding: 12px;
+  text-align: center;
+}
+#preview {
+  display: inline-block;
+  width: 640px;
+  height: 1400px;
+  min-width: 640px;
+  border: 0;
+  background: white;
+  box-shadow: 0 3px 14px rgba(21,83,130,.12);
+  transition: width .15s ease;
+}
+#preview.mobile {
+  width: 390px;
+  min-width: 390px;
+}
 
 .recipients-panel, .history-panel { margin-top: 16px; }
 .table-wrap { overflow: auto; max-height: 220px; }
